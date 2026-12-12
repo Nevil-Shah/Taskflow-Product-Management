@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Store Staff | Karma Enterprises</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="theme.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: var(--page, #f6f8f7);
+            color: var(--ink, #0f172a);
+            font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+        }
+        .card {
+            width: min(420px, 100%);
+            padding: 34px 30px;
+            border-radius: 12px;
+            background: var(--surface-solid, #ffffff);
+            border: 1px solid var(--line, #e2e8f0);
+        }
+        .eyebrow {
+            margin: 0 0 6px;
+            color: var(--green, #15803d);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+        .subtitle { margin: 6px 0 22px; color: var(--muted, #64748b); font-size: 13px; line-height: 1.5; }
+        .field { margin-bottom: 14px; }
+        label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; }
+        input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--line, #e2e8f0);
+            border-radius: 8px;
+            font: inherit;
+            font-size: 13.5px;
+        }
+        input:focus { outline: none; border-color: var(--green, #15803d); }
+        .error-msg {
+            display: none;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .submit-btn {
+            width: 100%;
+            margin-top: 6px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            background: var(--green, #15803d);
+            color: #ffffff;
+            font: inherit;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .submit-btn:hover { background: var(--green-bright, #16a34a); }
+        .bottom-links { margin-top: 18px; text-align: center; font-size: 12.5px; color: var(--muted, #64748b); }
+        .bottom-links a { color: var(--green, #15803d); font-weight: 700; text-decoration: none; }
+        .bottom-links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <p class="eyebrow">Karma Enterprises · Storefront</p>
+        <h1>Register Store Account</h1>
+        <p class="subtitle">Create Storefront credentials (Warehouse access remains restricted to Operations IDs).</p>
+
+        <div class="error-msg" id="signup-error"></div>
+
+        <form id="signupForm">
+            <div class="field">
+                <label for="fullName">Staff Role / Title</label>
+                <input type="text" id="fullName" placeholder="e.g. Store Supervisor" required>
+            </div>
+            <div class="field">
+                <label for="email">Store Email</label>
+                <input type="email" id="email" placeholder="staff@karma.in" required>
+            </div>
+            <div class="field">
+                <label for="password">Passcode</label>
+                <input type="password" id="password" placeholder="Create a passcode" required>
+            </div>
+            <button type="submit" class="submit-btn">Create Store Account →</button>
+        </form>
+
+        <div class="bottom-links">
+            Already registered? <a href="login page.html">Store Login</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("signupForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const pass = document.getElementById("password").value.trim();
+            const errBox = document.getElementById("signup-error");
+
+            if (email === "warehouse@karma.in") {
+                errBox.textContent = "This email is reserved for Warehouse Operations.";
+                errBox.style.display = "block";
+                return;
+            }
+
+            try {
+                const users = JSON.parse(localStorage.getItem("karma_store_users") || "{}");
+                users[email] = pass;
+                localStorage.setItem("karma_store_users", JSON.stringify(users));
+            } catch {}
+
+            localStorage.setItem("karma_store_session", JSON.stringify({ email, role: "store", time: Date.now() }));
+            localStorage.removeItem("karma_warehouse_session");
+            localStorage.setItem("karma_current_user", email);
+            window.location.href = "home page.html";
+        });
+    </script>
+</body>
+</html>

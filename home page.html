@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Inventory | Karma Enterprises</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="home page.css">
+    <script src="theme.js"></script>
+    <script>
+        if (!localStorage.getItem("karma_store_session")) {
+            window.location.replace("login page.html");
+        }
+    </script>
+</head>
+<body>
+    <div class="bg-orb orb-1" aria-hidden="true"></div>
+    <div class="bg-orb orb-2" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <a href="home page.html" class="brand">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-name">Karma Enterprises</div>
+                <div class="brand-caption">Storefront Inventory Portal</div>
+            </div>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="home page.html" class="nav-link active">Store Dashboard</a>
+            <a href="warehouse.html" class="nav-link">Warehouse</a>
+            <a href="login page.html" class="nav-link nav-btn" id="nav-user-pill">Sign Out</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="intro reveal">
+            <div>
+                <p class="eyebrow">Store Operations · Live Sync</p>
+                <h1>Product Stock</h1>
+                <p class="subtitle">Manage retail SKU availability, valuation, and live warehouse stock coordination.</p>
+            </div>
+            <div class="intro-actions">
+                <button type="button" id="export-csv-btn" class="action-btn secondary">Export CSV</button>
+                <button type="button" id="open-add-modal" class="action-btn primary">+ Add Product</button>
+                <div class="live-pill">
+                    <span class="pulse-dot"></span>
+                    <span>Synced with Warehouse</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="summary reveal" aria-label="Inventory summary">
+            <article class="summary-card">
+                <div class="summary-top">
+                    <span class="summary-label">Product Types</span>
+                    <span class="summary-icon">SKU</span>
+                </div>
+                <div class="summary-value" id="stat-types">6</div>
+                <div class="summary-note">Active SKUs tracked</div>
+            </article>
+
+            <article class="summary-card">
+                <div class="summary-top">
+                    <span class="summary-label">Total Units in Stock</span>
+                    <span class="summary-icon">QTY</span>
+                </div>
+                <div class="summary-value" id="stat-total">124</div>
+                <div class="summary-note">Across all warehouse shelves</div>
+            </article>
+
+            <article class="summary-card">
+                <div class="summary-top">
+                    <span class="summary-label">Total Valuation</span>
+                    <span class="summary-icon">INR</span>
+                </div>
+                <div class="summary-value" id="stat-value">₹0</div>
+                <div class="summary-note">Retail MRP stock value</div>
+            </article>
+
+            <article class="summary-card alert-card">
+                <div class="summary-top">
+                    <span class="summary-label">Running Low</span>
+                    <span class="summary-icon">ALERT</span>
+                </div>
+                <div class="summary-value" id="stat-low">2</div>
+                <div class="summary-note">Items under 10 units</div>
+            </article>
+        </section>
+
+        <section class="catalog-section reveal" aria-labelledby="products-title">
+            <div class="inventory-heading">
+                <div class="heading-left">
+                    <h2 id="products-title">All Products</h2>
+                    <div class="category-pills" role="group" aria-label="Filter by category">
+                        <button type="button" class="pill active" data-category="all">All</button>
+                        <button type="button" class="pill" data-category="drinkware">Drinkware</button>
+                        <button type="button" class="pill" data-category="food storage">Food Storage</button>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="search-box">
+                        <span class="search-icon" aria-hidden="true">/</span>
+                        <input id="search" type="search" placeholder="Search products..." aria-label="Search products">
+                    </div>
+                    <select id="stock-filter" aria-label="Filter by stock">
+                        <option value="all">All Stock</option>
+                        <option value="low">Low Stock (&lt;10)</option>
+                        <option value="in">Healthy Stock (10+)</option>
+                    </select>
+                    <select id="sort-filter" aria-label="Sort products">
+                        <option value="default">Sort: Featured</option>
+                        <option value="low-high">Stock: Low to High</option>
+                        <option value="high-low">Stock: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="product-grid" id="product-grid">
+                <a href="Bottles Fruit stock.html" class="product-card" data-id="fruit-infusion" data-name="karma fruit infusion bottle" data-category="drinkware" data-stock="24">
+                    <div class="product-visual">
+                        <span class="hover-badge">Manage Stock →</span>
+                        <img src="KW_3_Bottles_Fruit.webp" alt="Karma fruit infusion bottles">
+                    </div>
+                    <div class="product-info">
+                        <div class="category">Drinkware</div>
+                        <div class="product-name">Karma Fruit Infusion Bottle</div>
+                        <div class="stock-line">
+                            <div class="stock-count"><strong class="count-num">24</strong> <span>units available</span></div>
+                            <span class="status">In stock</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="Flower water bottles.html" class="product-card" data-id="flowery-bottle" data-name="flowery water bottle" data-category="drinkware" data-stock="8">
+                    <div class="product-visual">
+                        <span class="hover-badge">Manage Stock →</span>
+                        <img src="61Y8g0qxEhL._SX466_.jpg" alt="Flowery water bottles">
+                    </div>
+                    <div class="product-info">
+                        <div class="category">Drinkware</div>
+                        <div class="product-name">Flowery Water Bottle</div>
+                        <div class="stock-line">
+                            <div class="stock-count"><strong class="count-num">8</strong> <span>units available</span></div>
+                            <span class="status low">Low stock</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="stainless steel bottle.html" class="product-card" data-id="steel-bottle" data-name="stainless steel bottle" data-category="drinkware" data-stock="32">
+                    <div class="product-visual">
+                        <span class="hover-badge">Manage Stock →</span>
+                        <img src="51s0gjf05cL._SX569_.jpg" alt="Stainless steel bottle">
+                    </div>
+                    <div class="product-info">
+                        <div class="category">Drinkware</div>
+                        <div class="product-name">Stainless Steel Bottle</div>
+                        <div class="stock-line">
+                            <div class="stock-count"><strong class="count-num">32</strong> <span>units available</span></div>
+                            <span class="status">In stock</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="lunch box.html" class="product-card" data-id="lunch-box" data-name="lunch box" data-category="food storage" data-stock="18">
+                    <div class="product-visual">
+                        <span class="hover-badge">Manage Stock →</span>
+                        <img src="31F5Qh8rnsL.jpg" alt="Lunch Box">
+                    </div>
+                    <div class="product-info">
+                        <div class="category">Food storage</div>
+                        <div class="product-name">Lunch Box</div>
+                        <div class="stock-line">
+                            <div class="stock-count"><strong class="count-num">18</strong> <span>units available</span></div>
+                            <span class="status">In stock</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="travel mug.html" class="product-card" data-id="travel-mug" data-name="travel mug" data-category="drinkware" data-stock="6">
+                    <div class="product-visual">
+                        <span class="hover-badge">Manage Stock →</span>
+                        <img src="square-mason-jar-400ml-400-1-potlid-original-imahqyd7exnbzbfh.webp" alt="Travel Mug">
+                    </div>
+                    <div class="product-info">
+                        <div class="category">Drinkware</div>
+                        <div class="product-name">Travel Mug</div>
+                        <div class="stock-line">
+                            <div class="stock-count"><strong class="count-num">6</strong> <span>units available</span></div>
+                            <span class="status low">Low stock</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="storage container set.html" class="product-card" data-id="storage-set" data-name="storage container set" data-category="food storage" data-stock="36">
+                    <div class="product-visual">
+                        <span class="hover-badge">Manage Stock →</span>
+                        <img src="614uD+sypML._SX569_.jpg" alt="Storage Container Set">
+                    </div>
+                    <div class="product-info">
+                        <div class="category">Food storage</div>
+                        <div class="product-name">Storage Container Set</div>
+                        <div class="stock-line">
+                            <div class="stock-count"><strong class="count-num">36</strong> <span>units available</span></div>
+                            <span class="status">In stock</span>
+                        </div>
+                    </div>
+                </a>
+
+                <div class="empty-state" id="empty-state">
+                    <p>No products match your current filters.</p>
+                    <button type="button" id="reset-filters" class="reset-btn">Reset Filters</button>
+                </div>
+            </div>
+        </section>
+
+        <footer>Karma Enterprises · Storefront Inventory Portal · Click any SKU card to update stock</footer>
+    </main>
+
+    <!-- Add Product Modal -->
+    <div class="modal-backdrop" id="add-modal-backdrop" aria-hidden="true">
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+            <div class="modal-head">
+                <h3 id="modal-heading">Add New SKU to Inventory</h3>
+                <button type="button" class="modal-close" id="close-add-modal" aria-label="Close modal">✕</button>
+            </div>
+            <form id="add-product-form">
+                <div class="modal-grid">
+                    <div class="m-field full">
+                        <label for="new-name">Product Name</label>
+                        <input type="text" id="new-name" placeholder="e.g. Insulated Copper Bottle" required>
+                    </div>
+                    <div class="m-field">
+                        <label for="new-category">Category</label>
+                        <select id="new-category">
+                            <option value="Drinkware">Drinkware</option>
+                            <option value="Food storage">Food storage</option>
+                        </select>
+                    </div>
+                    <div class="m-field">
+                        <label for="new-price">Unit MRP (₹)</label>
+                        <input type="number" id="new-price" min="1" value="449" required>
+                    </div>
+                    <div class="m-field">
+                        <label for="new-stock">Initial Stock</label>
+                        <input type="number" id="new-stock" min="0" max="999" value="15" required>
+                    </div>
+                    <div class="m-field">
+                        <label for="new-capacity">Shelf Capacity</label>
+                        <input type="number" id="new-capacity" min="5" max="999" value="50" required>
+                    </div>
+                    <div class="m-field">
+                        <label for="new-zone">Warehouse Zone</label>
+                        <input type="text" id="new-zone" value="Shelf A-5" required>
+                    </div>
+                    <div class="m-field">
+                        <label for="new-image">Or Preset Visual</label>
+                        <select id="new-image">
+                            <option value="51s0gjf05cL._SX569_.jpg">Steel Flask Photo</option>
+                            <option value="KW_3_Bottles_Fruit.webp">Fruit Infusion Photo</option>
+                            <option value="61Y8g0qxEhL._SX466_.jpg">Floral Bottle Photo</option>
+                            <option value="square-mason-jar-400ml-400-1-potlid-original-imahqyd7exnbzbfh.webp">Glass Mug Photo</option>
+                            <option value="31F5Qh8rnsL.jpg">Lunch Box Photo</option>
+                            <option value="614uD+sypML._SX569_.jpg">Container Set Photo</option>
+                        </select>
+                    </div>
+                    <div class="m-field full">
+                        <label for="new-image-file">Upload Product Photo (Optional)</label>
+                        <div class="upload-box">
+                            <img id="upload-preview" class="upload-preview" src="51s0gjf05cL._SX569_.jpg" alt="Preview">
+                            <div class="upload-meta">
+                                <input type="file" id="new-image-file" accept="image/*">
+                                <span class="upload-hint" id="upload-status">Pick an image from your device or use preset above.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancel-add-modal" class="action-btn secondary">Cancel</button>
+                    <button type="submit" class="action-btn primary">Create SKU &amp; Sync</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="home page.js"></script>
+</body>
+</html>
