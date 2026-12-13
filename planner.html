@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reorder Planner</title>
+<link rel="stylesheet" href="product.css"><style>.c{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.u{border-color:var(--red)}input{width:60px}</style></head>
+<body><header class="topbar"><a class="back-btn" href="ware.html">← Warehouse</a><span class="brand-mini">Reorder Planner</span></header>
+<main><h1>What to order next</h1><p class="desc">Regression forecast. History includes generated sample sales for demonstration.</p><div id="list"></div></main><div class="toast" id="toast"></div>
+<script src="theme.js"></script><script>
+async function load(){
+  const f=(await api('forecast')).sort((a,b)=>(a.orderBy||'9').localeCompare(b.orderBy||'9'));
+  $('list').innerHTML=f.map(p=>`<div class="c ${p.urgent?'u':''}"><b>${esc(p.name)}</b><br>
+  ${!p.orderBy?'No order needed yet':p.urgent?'<b>Order now</b>':'Order by <b>'+p.orderBy+'</b>'}${p.qty||p.high?`: ${p.low}–${p.high} units (suggested ${p.qty}${p.orderBy&&!p.urgent?', based on today’s stock':''})`:''}<br>
+  <small>${p.stock} in stock · ${p.demand} expected sales in ${p.horizon} days · confidence: ${p.confidence}${p.capped?' · limited by shelf space':''}</small><br>
+  <small>Delivery days <input type="number" min="1" max="90" value="${p.lead}" data-id="${p.id}"></small></div>`).join('');
+  document.querySelectorAll('input').forEach(i=>i.onchange=async()=>{await api('lead',{id:i.dataset.id,lead:+i.value});load();});
+}
+load();
+</script></body></html>
