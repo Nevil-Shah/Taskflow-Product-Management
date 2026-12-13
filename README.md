@@ -1,28 +1,43 @@
 # Karma Inventory
 
-Flask runs the website and API, Fastify pushes live notifications, PostgreSQL holds the data.
+A web app for managing a store's stock. It tracks products, records arrivals and sales, warns about low stock and suggests when to reorder.
 
-## Run it
-1. Install Docker Desktop.
-2. Create a file named `.env` in this folder with one line: `SECRET=` followed by 32+ random characters.
+## Two versions
+
+| | Netlify demo | Full application |
+|---|---|---|
+| Runs on | Any static host | Docker (Flask, Node, PostgreSQL) |
+| Data | Saved in each visitor's browser | Shared database |
+| Sign-in | Front screen only, any ID and password work | Real accounts and roles |
+| Reorder planner | Simple calculation with made-up sales rates | Ridge regression forecast |
+| AI assistant | Not included | Optional, Qwen model with a LoRA adapter |
+
+## Features
+- **Dashboard:** search, filter and sort products, add products, export CSV.
+- **Stock:** record arrivals and departures.
+- **Warehouse:** shelf usage, low-stock count and recent activity.
+- **Reorder planner:** order suggestions based on stock and delivery days.
+- **HR:** add, promote and deactivate staff, reset passwords.
+
+## Security (full application only)
+- Password rules with a common-password list
+- Two-step sign-in (MFA)
+- Separate worker, admin and HR roles
+- Limited database accounts and audit logs
+- Checks on AI replies before they are shown
+
+## Run the full application
+1. Install Docker Desktop and unzip `Karma_Inventory.zip`.
+2. Copy `.env.example` to `.env` and fill in `SECRET`, `POSTGRES_PASSWORD`, `APP_DB_PASSWORD` and `NOTIFY_DB_PASSWORD`, each with a different value. Never share `.env`.
 3. Run `docker compose up`.
-4. Find `FIRST HR LOGIN` in the `web` output (shown once). Open http://localhost:3000
-5. Sign in as `HR001`, set a new password, then hire a worker and an admin. Each gets an employee ID and a temporary password, shown once.
+4. Get the first HR login with `docker compose exec web cat /run/karma/first_hr_login`.
+5. Open http://localhost:3000, sign in as `HR001` and set a new password.
 
-## Roles
-- **Worker**: records arrivals (product, quantity, supplier) and departures (quantity, reason: sale, damage or return).
-- **Admin**: live stock, low-stock alerts, movement history, CSV export, Reorder Planner, live notifications.
-- **HR**: hires, promotes and deactivates workers and admins, and issues credentials. Further HR accounts are added at setup only.
+The forecast uses generated sample sales until real sales build up.
 
-## Notifications (admin only, inside the website)
-Low or out of stock, reorder date reached, and every stock arrival or departure.
-Flask saves the notification and signals Fastify through PostgreSQL `LISTEN/NOTIFY`; Fastify streams it to open admin pages (server-sent events). Fastify only accepts a short-lived token signed by Flask.
+## Testing
+- Full application: 132/132 security checks passed on PostgreSQL 16, before the later dashboard filter and sort fix. The Docker setup and AI model were not tested.
+- Netlify demo: main buttons and pages passed a local browser test. Phone layout was not tested.
 
-## Forecast
-Ridge regression on trend, weekday and yearly season. Only departures with reason `sale` count as demand. Sales history is generated sample data until real sales build up.
-
-`docker compose down -v` resets everything.
-Local demo only: add HTTPS, a real database password and a production server (e.g. gunicorn) before deploying. Fastify runs on port 4000 and the browser connects to it directly.
-
-## Ask Karma (optional)
-Run `serve.py` in Google Colab (T4), copy the two printed lines into `.env`, then run `docker compose up` again. The reply is advisory; the forecast is the source of truth.
+## Credits
+The common-password list is the UK NCSC 100k list, taken from the SecLists project (MIT License).
