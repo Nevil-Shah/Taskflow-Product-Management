@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="theme.js"></script>
     <style>
         :root {
             --ink: #0f172a;
@@ -170,63 +169,44 @@
                 <p>Manage storefront SKU catalog, monitor stock valuation, dispatch customer orders, and sync live alerts with Warehouse Operations.</p>
             </div>
 
-            <div class="cred-card">
-                <strong>Storefront Session Access</strong>
-                Enter any Store email or staff ID and passcode to sign in. Warehouse Floor requires separate authentication.
-            </div>
+            <div class="cred-card">Sign in with the employee ID issued by HR.</div>
         </section>
 
         <section class="form-side">
             <p class="eyebrow">Storefront Access</p>
-            <h1>Sign in to Store Dashboard</h1>
-            <p class="sub">Authorize your Storefront session.</p>
+            <h1>Sign in</h1>
+            <p class="sub">Workers, admin team and HR all sign in here.</p>
 
             <div class="error-msg" id="login-error"></div>
 
             <form id="store-login-form" novalidate>
                 <div class="field">
-                    <label for="storeEmail">Store Email / Staff ID</label>
-                    <input type="text" id="storeEmail" placeholder="e.g. store@karma.in" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                    <label for="storeEmail">Employee ID</label>
+                    <input type="text" id="storeEmail" placeholder="e.g. KE0001" autocapitalize="characters" autocorrect="off" spellcheck="false" required>
                 </div>
 
                 <div class="field">
-                    <label for="storePass">Passcode</label>
-                    <input type="password" id="storePass" placeholder="Enter any passcode" required>
+                    <label for="storePass">Password</label>
+                    <input type="password" id="storePass" placeholder="Your password" autocomplete="current-password" required>
                 </div>
 
                 <div class="row-between">
-                    <a href="sign up page.html" class="link-green">Register Store Staff</a>
-                    <a href="forgot password.html" class="link-green">Reset Passcode</a>
+                    <span>Forgot your password? Ask HR to reissue it.</span>
+                    
                 </div>
 
-                <button type="submit" class="submit-btn">Authorize Store Access →</button>
+                <button type="submit" class="submit-btn">Sign in →</button>
             </form>
+<p></p>
 
             <div class="divider-links">
                 <span>Warehouse staff?</span>
-                <a href="warehouse.html" class="link-green">Warehouse Ops Login →</a>
+                
             </div>
         </section>
     </div>
 
-    <script>
-        document.getElementById("store-login-form").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const email = document.getElementById("storeEmail").value.trim();
-            const pass = document.getElementById("storePass").value.trim();
-            const errBox = document.getElementById("login-error");
-
-            if (!email || !pass) {
-                errBox.textContent = "Please enter both an ID/email and a passcode.";
-                errBox.style.display = "block";
-                return;
-            }
-
-            localStorage.setItem("karma_store_session", JSON.stringify({ email, role: "store", time: Date.now() }));
-            localStorage.removeItem("karma_warehouse_session");
-            localStorage.setItem("karma_current_user", email);
-            window.location.href = "home page.html";
-        });
-    </script>
+    <script src="theme.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>

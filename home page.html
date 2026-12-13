@@ -8,13 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="home page.css">
-    <script src="theme.js"></script>
-    <script>
-        if (!localStorage.getItem("karma_store_session")) {
-            window.location.replace("login page.html");
-        }
-    </script>
-</head>
+    </head>
 <body>
     <div class="bg-orb orb-1" aria-hidden="true"></div>
     <div class="bg-orb orb-2" aria-hidden="true"></div>
@@ -36,7 +30,7 @@
 
         <nav class="nav-links" aria-label="Primary navigation">
             <a href="home page.html" class="nav-link active">Store Dashboard</a>
-            <a href="warehouse.html" class="nav-link">Warehouse</a>
+            <a href="ware.html" class="nav-link">Warehouse</a>
             <a href="login page.html" class="nav-link nav-btn" id="nav-user-pill">Sign Out</a>
         </nav>
     </header>
@@ -293,6 +287,7 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="home page.js"></script>
+    <script src="theme.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

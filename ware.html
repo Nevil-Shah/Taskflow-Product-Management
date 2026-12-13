@@ -7,12 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="theme.js"></script>
-    <script>
-        if (!localStorage.getItem("karma_warehouse_session")) {
-            window.location.replace("warehouse.html");
-        }
-    </script>
     <style>
         :root {
             color-scheme: light;
@@ -310,9 +304,10 @@
         </a>
 
         <nav class="nav-links" aria-label="Primary navigation">
-            <a href="login page.html" class="nav-link">Store Portal</a>
+            <a href="planner.html" class="nav-link">Reorder Planner</a>
+<a href="home page.html" class="nav-link">Store Portal</a>
             <a href="ware.html" class="nav-link active">Warehouse Floor</a>
-            <a href="warehouse.html" class="nav-link nav-btn" id="wh-signout-btn">Sign Out</a>
+            <a href="login page.html" class="nav-link nav-btn" id="wh-signout-btn">Sign Out</a>
         </nav>
     </header>
 
@@ -324,8 +319,8 @@
                 <p class="subtitle">Monitor rack utilization, fulfill Store reorder alerts, and sync stock live with Storefront.</p>
             </div>
             <div class="header-actions">
-                <button type="button" id="restock-low-btn" class="action-pill primary">Auto-Restock Low Items (+15)</button>
-                <button type="button" id="reset-demo-btn" class="action-pill">Reset Baseline Data</button>
+                
+                
             </div>
         </section>
 
@@ -373,221 +368,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script>
-        const STORAGE_KEY = "karma_inventory_v1";
-        const LOG_STORAGE_KEY = "karma_activity_logs_v1";
-        const WH_SESSION_KEY = "karma_warehouse_session";
-
-        const DEFAULT_INVENTORY = {
-            "fruit-infusion": {
-                id: "fruit-infusion", sku: "KE-DW-101", name: "Karma Fruit Infusion Bottle",
-                category: "Drinkware", stock: 24, capacity: 50, zone: "Shelf A-1",
-                image: "KW_3_Bottles_Fruit.webp", page: "Bottles Fruit stock.html"
-            },
-            "flowery-bottle": {
-                id: "flowery-bottle", sku: "KE-DW-102", name: "Flowery Water Bottle",
-                category: "Drinkware", stock: 8, capacity: 40, zone: "Shelf A-2",
-                image: "61Y8g0qxEhL._SX466_.jpg", page: "Flower water bottles.html"
-            },
-            "steel-bottle": {
-                id: "steel-bottle", sku: "KE-DW-103", name: "Stainless Steel Bottle",
-                category: "Drinkware", stock: 32, capacity: 60, zone: "Shelf A-3",
-                image: "51s0gjf05cL._SX569_.jpg", page: "stainless steel bottle.html"
-            },
-            "lunch-box": {
-                id: "lunch-box", sku: "KE-FS-201", name: "Lunch Box",
-                category: "Food storage", stock: 18, capacity: 45, zone: "Shelf B-1",
-                image: "31F5Qh8rnsL.jpg", page: "lunch box.html"
-            },
-            "travel-mug": {
-                id: "travel-mug", sku: "KE-DW-104", name: "Travel Mug",
-                category: "Drinkware", stock: 6, capacity: 35, zone: "Shelf A-4",
-                image: "square-mason-jar-400ml-400-1-potlid-original-imahqyd7exnbzbfh.webp", page: "travel mug.html"
-            },
-            "storage-set": {
-                id: "storage-set", sku: "KE-FS-202", name: "Storage Container Set",
-                category: "Food storage", stock: 36, capacity: 60, zone: "Shelf B-2",
-                image: "614uD+sypML._SX569_.jpg", page: "storage container set.html"
-            }
-        };
-
-        const whSignOutBtn = document.getElementById("wh-signout-btn");
-        try {
-            const whSession = JSON.parse(localStorage.getItem(WH_SESSION_KEY) || "null");
-            if (whSession && whSession.email && whSignOutBtn) {
-                whSignOutBtn.textContent = `${whSession.email} · Sign Out`;
-            }
-        } catch {}
-
-        if (whSignOutBtn) {
-            whSignOutBtn.addEventListener("click", () => {
-                localStorage.removeItem(WH_SESSION_KEY);
-            });
-        }
-
-        function getInventory() {
-            const base = structuredClone(DEFAULT_INVENTORY);
-            try {
-                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-                return { ...base, ...saved };
-            } catch {
-                return base;
-            }
-        }
-
-        function saveInventory(inv) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(inv));
-        }
-
-        function logAction(productId, message) {
-            try {
-                const allLogs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "{}");
-                const list = allLogs[productId] || [];
-                const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-                list.unshift({ message: `[Warehouse] ${message}`, time });
-                allLogs[productId] = list.slice(0, 8);
-                localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(allLogs));
-            } catch {}
-        }
-
-        let toastTimer;
-        function showToast(msg) {
-            const toast = document.getElementById("toast");
-            toast.textContent = msg;
-            toast.classList.add("show");
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
-        }
-
-        function renderWarehouse() {
-            const inv = getInventory();
-            const items = Object.values(inv);
-            const shelfList = document.getElementById("shelf-list");
-            const feedList = document.getElementById("feed-list");
-
-            let totalUnits = 0;
-            let totalCap = 0;
-            let lowCount = 0;
-
-            shelfList.innerHTML = items.map((item) => {
-                const stock = Number(item.stock);
-                const cap = Number(item.capacity);
-                const pct = Math.min(Math.round((stock / cap) * 100), 100);
-                const isLow = stock < 10;
-                const isOut = stock === 0;
-                const pageHref = item.page || `Bottles Fruit stock.html?id=${encodeURIComponent(item.id)}`;
-
-                totalUnits += stock;
-                totalCap += cap;
-                if (isLow) lowCount += 1;
-
-                const fillClass = isOut ? "out" : isLow ? "low" : "";
-                const btnClass = isLow ? "restock-btn urgent" : "restock-btn";
-
-                return `
-                    <div class="shelf-row">
-                        <img class="shelf-thumb" src="${item.image}" alt="${item.name}">
-                        <div>
-                            <a href="${pageHref}" class="shelf-name">${item.name}</a>
-                            <div class="shelf-meta">
-                                <span class="zone-tag">${item.zone || "Shelf A-5"}</span>
-                                <span>${item.sku}</span>
-                            </div>
-                        </div>
-                        <div class="bar-wrap">
-                            <div class="bar-numbers">
-                                <span>${stock} / ${cap} units</span>
-                                <span>${pct}%</span>
-                            </div>
-                            <div class="mini-track">
-                                <div class="mini-fill ${fillClass}" style="width: ${pct}%"></div>
-                            </div>
-                        </div>
-                        <button type="button" class="${btnClass}" data-id="${item.id}">+10 Restock</button>
-                    </div>
-                `;
-            }).join("");
-
-            document.getElementById("kpi-units").textContent = totalUnits;
-            document.getElementById("kpi-util").textContent = `${Math.round((totalUnits / totalCap) * 100)}%`;
-            document.getElementById("kpi-cap-sub").textContent = `Of ${totalCap} max shelf capacity`;
-            document.getElementById("kpi-alerts").textContent = lowCount;
-
-            const unitsCardSub = document.querySelector("#kpi-units + .kpi-sub");
-            if (unitsCardSub) unitsCardSub.textContent = `Across ${items.length} active racks`;
-
-            shelfList.querySelectorAll(".restock-btn").forEach((btn) => {
-                btn.addEventListener("click", () => {
-                    const id = btn.dataset.id;
-                    const currentInv = getInventory();
-                    const newStock = Math.min(999, Number(currentInv[id].stock) + 10);
-                    currentInv[id].stock = newStock;
-                    saveInventory(currentInv);
-                    logAction(id, `Rack restocked +10 → ${newStock} units`);
-                    showToast(`Restocked ${currentInv[id].name} (+10) & synced to Store`);
-                    renderWarehouse();
-                });
-            });
-
-            let allLogs = {};
-            try { allLogs = JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "{}"); } catch {}
-
-            const combined = [];
-            Object.entries(allLogs).forEach(([id, entries]) => {
-                const prodName = inv[id] ? inv[id].name : id;
-                entries.forEach((e) => combined.push({ prodName, ...e }));
-            });
-
-            if (combined.length === 0) {
-                feedList.innerHTML = `<li class="feed-item"><div class="feed-msg">All racks synced with Storefront. Restock any shelf or dispatch from Store to view live logs.</div></li>`;
-            } else {
-                feedList.innerHTML = combined.slice(0, 8).map((log) => `
-                    <li class="feed-item">
-                        <div class="feed-top">
-                            <span class="feed-prod">${log.prodName}</span>
-                            <span class="feed-time">${log.time}</span>
-                        </div>
-                        <div class="feed-msg">${log.message}</div>
-                    </li>
-                `).join("");
-            }
-        }
-
-        document.getElementById("restock-low-btn").addEventListener("click", () => {
-            const inv = getInventory();
-            let restocked = 0;
-            Object.values(inv).forEach((item) => {
-                if (Number(item.stock) < 10) {
-                    item.stock = Number(item.stock) + 15;
-                    logAction(item.id, `Priority auto-restock +15 → ${item.stock} units`);
-                    restocked += 1;
-                }
-            });
-            if (restocked === 0) {
-                showToast("All racks already have healthy stock (10+ units)");
-                return;
-            }
-            saveInventory(inv);
-            showToast(`Auto-restocked ${restocked} low-stock rack(s) & synced to Store`);
-            renderWarehouse();
-        });
-
-        document.getElementById("reset-demo-btn").addEventListener("click", () => {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_INVENTORY));
-            localStorage.removeItem(LOG_STORAGE_KEY);
-            showToast("Inventory reset to baseline values");
-            renderWarehouse();
-        });
-
-        // Live sync listener when Store updates stock or adds a new SKU in another tab
-        window.addEventListener("storage", (e) => {
-            if (e.key === STORAGE_KEY || e.key === LOG_STORAGE_KEY) {
-                renderWarehouse();
-                showToast("Floor racks synced with Storefront update");
-            }
-        });
-
-        renderWarehouse();
-    </script>
+    <script src="theme.js"></script>
+<script src="ware.js"></script>
 </body>
 </html>

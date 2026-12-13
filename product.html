@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-<script src="theme.js"></script>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="product.css">
 </head>
-<body data-product-id="flowery-bottle">
+<body data-product-id="steel-bottle">
     <div class="bg-orb orb-1" aria-hidden="true"></div>
     <div class="bg-orb orb-2" aria-hidden="true"></div>
 
@@ -65,27 +64,18 @@
                     </div>
                 </div>
 
-                <div class="section-title">Quick Stock Adjustment</div>
-                <div class="quick-actions">
-                    <button type="button" class="qty-btn minus" data-delta="-5">-5 Dispatch</button>
-                    <button type="button" class="qty-btn minus" data-delta="-1">-1 Unit</button>
-                    <button type="button" class="qty-btn plus" data-delta="1">+1 Unit</button>
-                    <button type="button" class="qty-btn plus" data-delta="10">+10 Restock</button>
-                </div>
-
-                <div class="custom-row">
-                    <input type="number" id="custom-qty" min="0" max="999" placeholder="Exact qty">
-                    <button type="button" id="set-qty-btn" class="btn-primary">Set Stock Count</button>
-                    <button type="button" id="reset-stock-btn" class="btn-secondary">Reset</button>
-                </div>
-
-                <div class="section-title">Recent Warehouse Activity</div>
+                <form id="move"><div class="section-title">Record arrival or departure</div><div class="custom-row">
+<select id="kind"><option value="arrival">Arrival</option><option value="departure">Departure</option></select>
+<input type="number" id="qty" min="1" placeholder="Qty" required></div><div class="custom-row">
+<input id="supplier" placeholder="Supplier"><select id="reason" hidden><option value="sale">Sale</option><option value="damage">Damage</option><option value="return">Return</option></select>
+<button class="btn-primary">Save</button></div></form><div class="section-title">Recent Warehouse Activity</div>
                 <ul class="activity-list" id="activity-list"></ul>
             </section>
         </div>
     </main>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="product.js"></script>
+    <script src="theme.js"></script>
+<script src="product.js"></script>
 </body>
 </html>
